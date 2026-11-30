@@ -12,9 +12,18 @@
   }
   function base() { return cfg.SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/plays"; }
 
+  // Session label for a game: ?session= in the page URL wins, then the
+  // per-game label in config.js (SESSIONS), then the single SESSION.
+  function sessionFor(game) {
+    const u = new URLSearchParams(location.search).get("session");
+    if (u) return u;
+    if (cfg.SESSIONS && game && cfg.SESSIONS[game]) return cfg.SESSIONS[game];
+    return cfg.SESSION || "default";
+  }
+
   async function send(row) {
     if (!ready) return { ok: false, reason: "not-configured" };
-    const body = Object.assign({ session: cfg.SESSION || "default" }, row);
+    const body = Object.assign({ session: sessionFor(row.game) }, row);
     try {
       const r = await fetch(base(), {
         method: "POST",
@@ -27,7 +36,7 @@
 
   async function fetchGame(game, session) {
     const q = "?select=nickname,score,total,answers,prompt,weak_prompt,created_at" +
-      "&session=eq." + encodeURIComponent(session || cfg.SESSION || "default") +
+      "&session=eq." + encodeURIComponent(session || sessionFor(game)) +
       "&game=eq." + encodeURIComponent(game) +
       "&order=created_at.desc&limit=2000";
     const r = await fetch(base() + q, { headers: headers() });
@@ -42,5 +51,5 @@
   }
   function cleanNick(s) { s = String(s || "").replace(/\s+/g, " ").trim().slice(0, 30); return s || randomNick(); }
 
-  window.Results = { ready, send, fetchGame, randomNick, cleanNick, session: cfg.SESSION || "default" };
+  window.Results = { ready, send, fetchGame, sessionFor, randomNick, cleanNick, session: cfg.SESSION || "default" };
 })();

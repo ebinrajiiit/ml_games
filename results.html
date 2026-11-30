@@ -87,7 +87,7 @@
 <script src="results-client.js"></script>
 <script>
 const params=new URLSearchParams(location.search);
-const SESSION=params.get("session")||Results.session;
+const sessionNow=()=>Results.sessionFor(game);
 const NAMES={rnn:"Hidden State",gate:"Gatekeeper",mdp:"Reward Designer"};
 let game=params.get("game")||"rnn";
 const revealed={rnn:false,gate:false,mdp:false};
@@ -97,9 +97,10 @@ function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className
 function plural(n,one,many){return n+" "+(n===1?one:many)}
 function setTab(g){game=g;document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.g===g));
   document.getElementById("gname").textContent=NAMES[g];
+  document.getElementById("sess").textContent="session “"+sessionNow()+"”";
   const u=new URL(location);u.searchParams.set("game",g);history.replaceState(null,"",u);load()}
 
-document.getElementById("sess").textContent="session “"+SESSION+"”";
+document.getElementById("sess").textContent="session “"+sessionNow()+"”";
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>setTab(b.dataset.g));
 
 async function load(){
@@ -112,7 +113,7 @@ async function load(){
     main.append(s);document.getElementById("upd").textContent="not connected";return;
   }
   try{
-    const rows=await Results.fetchGame(game,SESSION);
+    const rows=await Results.fetchGame(game,sessionNow());
     lastRows=rows;render(rows);
     document.getElementById("upd").textContent="updated "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"});
   }catch(e){document.getElementById("upd").textContent="can't reach the database, retrying"}

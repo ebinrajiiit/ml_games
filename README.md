@@ -18,7 +18,7 @@ Each game scores out of 100. Live at <https://ebinrajiiit.github.io/ml_games/>. 
 ## Host setup
 
 1. **Supabase.** This uses the same project and `plays` table as `phd_games`. Run `supabase.sql` once in the SQL Editor: it widens the table's game check to allow `rnn`, `gate` and `mdp`. Nothing else changes.
-2. **Session.** Set `SESSION` in `config.js` before each lecture (for example `qip-L20`) so the room screen starts empty, or pass `?session=` to the room screen.
+2. **Session.** Each game has its own label in `SESSIONS` in `config.js` (Hidden State `qip-L20`, Gatekeeper `qip-L21`, Reward Designer `qip-L24`), so the three classes never mix and nothing needs editing on the day. To rerun a game with an empty screen, change its label, or add `?session=` to both the game link and the room screen.
 3. **GitHub Pages.** Settings → Pages → Deploy from branch → `main`, root.
 
 The games still work without Supabase; they just don't report to the room screen.
